@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0x72 Dungeon Builder</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar - fixed width */
+        .sidebar {
+            width: 220px;
+            background: #16213e;
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #0f3460;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            background: #0f3460;
+            border-bottom: 2px solid #e94560;
+        }
+
+        .sidebar-header h1 {
+            font-size: 14px;
+            color: #e94560;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            background: #0f3460;
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            background: #16213e;
+            border: none;
+            color: #888;
+            font-size: 12px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .mode-tab:hover { background: #1a1a2e; }
+        .mode-tab.active {
+            background: #e94560;
+            color: white;
+        }
+
+        /* Palette section */
+        .palette-section {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .palette-title {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #333;
+        }
+
+        .tile-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            margin-bottom: 15px;
+        }
+
+        .tile-item {
+            aspect-ratio: 1;
+            background: #0f3460;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tile-item:hover {
+            border-color: #e94560;
+            transform: scale(1.05);
+        }
+
+        .tile-item.selected {
+            border-color: #e94560;
+            box-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+        }
+
+        .tile-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            image-rendering: pixelated;
+        }
+
+        .tile-item .tile-label {
+            position: absolute;
+            bottom: 1px;
+            right: 2px;
+            font-size: 8px;
+            color: rgba(255,255,255,0.7);
+            background: rgba(0,0,0,0.5);
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        /* Sprite list (smaller items) */
+        .sprite-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .sprite-item {
+            background: #1a1a2e;
+            border-color: #333;
+        }
+
+        /* Sidebar footer with controls */
+        .sidebar-footer {
+            padding: 15px;
+            background: #0f3460;
+            border-top: 2px solid #e94560;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .btn:hover { background: #ff6b6b; }
+        .btn.secondary { background: #533483; }
+        .btn.secondary:hover { background: #7b2cbf; }
+        .btn.danger { background: #c0392b; }
+        .btn.danger:hover { background: #e74c3c; }
+
+        /* Main canvas area */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            height: 50px;
+            background: #16213e;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            gap: 15px;
+            border-bottom: 2px solid #0f3460;
+        }
+
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .tool-btn {
+            padding: 6px 12px;
+            background: #0f3460;
+            border: 1px solid #333;
+            color: #eee;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .tool-btn:hover { background: #1a1a2e; }
+        .tool-btn.active { background: #e94560; border-color: #e94560; }
+
+        .canvas-container {
+            flex: 1;
+            overflow: auto;
+            background: #0a0a0a;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #mapCanvas {
+            background: #1a1a1a;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            cursor: crosshair;
+        }
+
+        .info-bar {
+            height: 30px;
+            background: #0f3460;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .status {
+            margin-left: auto;
+            color: #4ade80;
+        }
+
+        /* Hidden file input */
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>🏰 0x72 Dungeon Builder</h1>
+        </div>
+
+        <div class="mode-tabs">
+            <div class="mode-tab active" data-mode="tile">Tiles</div>
+            <div class="mode-tab" data-mode="sprite">Sprites</div>
+        </div>
+
+        <div class="palette-section">
+            <!-- Tile Palette (7x7 = 49 tiles from floors.png) -->
+            <div id="tilePalette">
+                <div class="palette-title">Floor Tiles (0x72)</div>
+                <div class="tile-grid" id="tileGrid"></div>
+
+                <div class="palette-title">Wall Sections</div>
+                <div class="tile-grid" id="wallGrid"></div>
+            </div>
+
+            <!-- Sprite Palette -->
+            <div id="spritePalette" style="display: none;">
+                <div class="palette-title">Characters (Animated)</div>
+                <div class="tile-grid sprite-grid" id="characterGrid"></div>
+
+                <div class="palette-title">Monsters</div>
+                <div class="tile-grid sprite-grid" id="monsterGrid"></div>
+
+                <div class="palette-title">Objects</div>
+                <div class="tile-grid sprite-grid" id="objectGrid"></div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="btn" onclick="exportMap()">💾 Export JSON</button>
+            <button class="btn secondary" onclick="document.getElementById('fileInput').click()">📁 Import JSON</button>
+            <input type="file" id="fileInput" accept=".json" onchange="importMap(this)">
+            <button class="btn danger" onclick="clearMap()">🗑️ Clear Map</button>
+        </div>
+    </div>
+
+    <!-- Main Area -->
+    <div class="main-area">
+        <div class="toolbar">
+            <div class="tool-group">
+                <span class="tool-label">Tool:</span>
+                <button class="tool-btn active" id="btnPaint" onclick="setTool('paint')">🖌️ Paint</button>
+                <button class="tool-btn" id="btnErase" onclick="setTool('erase')">❌ Erase</button>
+            </div>
+            <div class="tool-group">
+                <span class="tool-label">Map Size:</span>
+                <button class="tool-btn" onclick="resizeMap(20, 15)">Small</button>
+                <button class="tool-btn" onclick="resizeMap(30, 20)">Med</button>
+                <button class="tool-btn" onclick="resizeMap(40, 30)">Large</button>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="mapCanvas"></canvas>
+        </div>
+
+        <div class="info-bar">
+            <span id="selectedInfo">Selected: Floor #0</span>
+            <span class="status" id="status">Ready</span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURATION
+        // ============================================
+        const TILE_SIZE = 16;
+        const SCALE = 2; // Display at 32x32 for visibility
+        const DISPLAY_SIZE = TILE_SIZE * SCALE;
+
+        // ============================================
+        // STATE
+        // ============================================
+        let currentMode = 'tile'; // 'tile' or 'sprite'
+        let currentTool = 'paint'; // 'paint' or 'erase'
+        let selectedTile = 0;
+        let selectedSprite = null;
+
+        let mapWidth = 30;
+        let mapHeight = 20;
+        let mapTiles = []; // 2D array of {type: 'tile'|'sprite', id|src}
+
+        // Canvas
+        const canvas = document.getElementById('mapCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+
+        // Image cache
+        const tilesetImg = new Image();
+        tilesetImg.src = '/static/assets/tilesets/primary/dungeon/tiles.png';
+        const wallsImg = new Image();
+        wallsImg.src = '/static/assets/tilesets/primary/dungeon/walls.png';
+
+        const spriteCache = {};
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        function init() {
+            initMap();
+            initTilePalette();
+            initWallPalette();
+            initSpritePalettes();
+            setupEventListeners();
+            resizeCanvas();
+        }
+
+        function initMap() {
+            mapTiles = [];
+            for (let y = 0; y < mapHeight; y++) {
+                mapTiles[y] = [];
+                for (let x = 0; x < mapWidth; x++) {
+                    mapTiles[y][x] = null;
+                }
+            }
+        }
+
+        // ============================================
+        // PALETTE SETUP
+        // ============================================
+
+        // Floor tiles from tiles.png (112x112 = 7x7 grid of 16x16 tiles = 49 tiles)
+        function initTilePalette() {
+            const grid = document.getElementById('tileGrid');
+            // 7x7 = 49 floor tiles
+            for (let i = 0; i < 49; i++) {
+                const item = createTileItem(i, 'floor');
+                grid.appendChild(item);
+            }
+        }
+
+        // Wall tiles from walls.png (384x128 = 24x8 grid of 16x16 tiles = 192 tiles)
+        function initWallPalette() {
+            const grid = document.getElementById('wallGrid');
+            // Show first 16 most useful wall tiles
+            const usefulWalls = [0, 1, 2, 3, 4, 5, 6, 7, 24, 25, 26, 27, 48, 49, 50, 51];
+            usefulWalls.forEach(idx => {
+                const item = createTileItem(idx, 'wall');
+                grid.appendChild(item);
+            });
+        }
+
+        function createTileItem(index, type) {
+            const item = document.createElement('div');
+            item.className = 'tile-item' + (index === 0 && type === 'floor' ? ' selected' : '');
+            item.dataset.index = index;
+            item.dataset.type = type;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = TILE_SIZE;
+            canvas.height = TILE_SIZE;
+            const c = canvas.getContext('2d');
+
+            // Draw when image loaded
+            const drawTile = () => {
+                if (type === 'floor') {
+                    const tx = index % 7;
+                    const ty = Math.floor(index / 7);
+                    c.drawImage(tilesetImg, tx * TILE_SIZE, ty * TILE_SIZE, TILE_SIZE, TILE_SIZE, 0, 0, TILE_SIZE, TILE_SIZE);
+                } else {
+                    const tx = index % 24;
+                    const ty = Math.floor(index / 24);
+                    c.drawImage(wallsImg, tx * TILE_SIZE, ty * TILE_SIZE, TILE_SIZE, TILE_SIZE, 0, 0, TILE_SIZE, TILE_SIZE);
+                }
+            };
+
+            if ((type === 'floor' && tilesetImg.complete) || (type === 'wall' && wallsImg.complete)) {
+                drawTile();
+            } else {
+                const img = type === 'floor' ? tilesetImg : wallsImg;
+                img.onload = drawTile;
+            }
+
+            item.appendChild(canvas);
+
+            // Label
+            const label = document.createElement('span');
+            label.className = 'tile-label';
+            label.textContent = index;
+            item.appendChild(label);
+
+            item.onclick = () => selectTile(index, type, item);
+            return item;
+        }
+
+        // Sprites from the 0x72_original folder
+        function initSpritePalettes() {
+            const characters = [
+                'elf_m_run_anim_f0.png', 'elf_m_run_anim_f1.png', 'elf_m_run_anim_f2.png', 'elf_m_run_anim_f3.png',
+                'elf_f_run_anim_f0.png', 'elf_f_run_anim_f1.png', 'elf_f_run_anim_f2.png', 'elf_f_run_anim_f3.png',
+                'knight_m_run_anim_f0.png', 'knight_m_run_anim_f1.png', 'knight_m_run_anim_f2.png', 'knight_m_run_anim_f3.png',
+                'knight_f_run_anim_f0.png', 'knight_f_run_anim_f1.png', 'knight_f_run_anim_f2.png', 'knight_f_run_anim_f3.png',
+                'wizzard_m_run_anim_f0.png', 'wizzard_m_run_anim_f1.png', 'wizzard_m_run_anim_f2.png', 'wizzard_m_run_anim_f3.png',
+                'wizzard_f_run_anim_f0.png', 'wizzard_f_run_anim_f1.png', 'wizzard_f_run_anim_f2.png', 'wizzard_f_run_anim_f3.png',
+                'dwarf_m_run_anim_f0.png', 'dwarf_m_run_anim_f1.png', 'dwarf_m_run_anim_f2.png', 'dwarf_m_run_anim_f3.png',
+                'dwarf_f_run_anim_f0.png', 'dwarf_f_run_anim_f1.png', 'dwarf_f_run_anim_f2.png', 'dwarf_f_run_anim_f3.png'
+            ];
+
+            const monsters = [
+                'goblin_run_anim_f0.png', 'goblin_run_anim_f1.png', 'goblin_run_anim_f2.png', 'goblin_run_anim_f3.png',
+                'orc_warrior_run_anim_f0.png', 'orc_warrior_run_anim_f1.png', 'orc_warrior_run_anim_f2.png', 'orc_warrior_run_anim_f3.png',
+                'orc_shaman_run_anim_f0.png', 'orc_shaman_run_anim_f1.png', 'orc_shaman_run_anim_f2.png', 'orc_shaman_run_anim_f3.png',
+                'skelet_run_anim_f0.png', 'skelet_run_anim_f1.png', 'skelet_run_anim_f2.png', 'skelet_run_anim_f3.png',
+                'muddy_run_anim_f0.png', 'muddy_run_anim_f1.png', 'muddy_run_anim_f2.png', 'muddy_run_anim_f3.png',
+                'swampy_run_anim_f0.png', 'swampy_run_anim_f1.png', 'swampy_run_anim_f2.png', 'swampy_run_anim_f3.png',
+                'zombie_run_anim_f0.png', 'zombie_run_anim_f1.png', 'zombie_run_anim_f2.png', 'zombie_run_anim_f3.png',
+                'chort_run_anim_f0.png', 'chort_run_anim_f1.png', 'chort_run_anim_f2.png', 'chort_run_anim_f3.png',
+                'imp_run_anim_f0.png', 'imp_run_anim_f1.png', 'imp_run_anim_f2.png', 'imp_run_anim_f3.png',
+                'necromancer_run_anim_f0.png', 'necromancer_run_anim_f1.png', 'necromancer_run_anim_f2.png', 'necromancer_run_anim_f3.png',
+                'wogol_run_anim_f0.png', 'wogol_run_anim_f1.png', 'wogol_run_anim_f2.png', 'wogol_run_anim_f3.png',
+                'ogre_run_anim_f0.png', 'ogre_run_anim_f1.png', 'ogre_run_anim_f2.png', 'ogre_run_anim_f3.png',
+                'big_demon_run_anim_f0.png', 'big_demon_run_anim_f1.png', 'big_demon_run_anim_f2.png', 'big_demon_run_anim_f3.png',
+                'big_zombie_run_anim_f0.png', 'big_zombie_run_anim_f1.png', 'big_zombie_run_anim_f2.png', 'big_zombie_run_anim_f3.png'
+            ];
+
+            const objects = [
+                'chest_empty_open_anim_f0.png', 'chest_empty_open_anim_f1.png', 'chest_empty_open_anim_f2.png',
+                'chest_full_open_anim_f0.png', 'chest_full_open_anim_f1.png', 'chest_full_open_anim_f2.png',
+                'coin_anim_f0.png', 'coin_anim_f1.png', 'coin_anim_f2.png', 'coin_anim_f3.png',
+                'flask_big_red.png', 'flask_big_blue.png', 'flask_big_green.png', 'flask_big_yellow.png',
+                'flask_red.png', 'flask_blue.png', 'flask_green.png', 'flask_yellow.png',
+                'door_open.png', 'door_closed.png', 'door_left.png', 'door_right.png',
+                'banner1.png', 'banner2.png', 'banner3.png', 'banner4.png',
+                'column.png', 'column_wall.png', 'wall_fountain_basin_red_anim_f0.png'
+            ];
+
+            const charGrid = document.getElementById('characterGrid');
+            characters.slice(0, 12).forEach(name => {
+                charGrid.appendChild(createSpriteItem(name));
+            });
+
+            const monGrid = document.getElementById('monsterGrid');
+            monsters.slice(0, 12).forEach(name => {
+                monGrid.appendChild(createSpriteItem(name));
+            });
+
+            const objGrid = document.getElementById('objectGrid');
+            objects.slice(0, 12).forEach(name => {
+                objGrid.appendChild(createSpriteItem(name));
+            });
+        }
+
+        function createSpriteItem(filename) {
+            const item = document.createElement('div');
+            item.className = 'tile-item sprite-item';
+            item.dataset.sprite = filename;
+
+            const img = document.createElement('img');
+            img.src = `/static/assets/tilesets/sprites/dungeon/0x72_original/${filename}`;
+            img.loading = 'lazy';
+            item.appendChild(img);
+
+            // Label
+            const label = document.createElement('span');
+            label.className = 'tile-label';
+            label.textContent = filename.split('_')[0];
+            item.appendChild(label);
+
+            item.onclick = () => selectSprite(filename, item);
+            return item;
+        }
+
+        // ============================================
+        // SELECTION
+        // ============================================
+        function selectTile(index, type, element) {
+            selectedTile = index;
+            selectedSprite = null;
+
+            document.querySelectorAll('.tile-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+
+            const name = type === 'floor' ? `Floor #${index}` : `Wall #${index}`;
+            document.getElementById('selectedInfo').textContent = `Selected: ${name}`;
+        }
+
+        function selectSprite(filename, element) {
+            selectedSprite = filename;
+
+            document.querySelectorAll('.tile-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+
+            document.getElementById('selectedInfo').textContent = `Selected: ${filename}`;
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.getElementById('btnPaint').classList.toggle('active', tool === 'paint');
+            document.getElementById('btnErase').classList.toggle('active', tool === 'erase');
+        }
+
+        // ============================================
+        // MODE SWITCHING
+        // ============================================
+        function setupEventListeners() {
+            // Mode tabs
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    currentMode = tab.dataset.mode;
+                    document.getElementById('tilePalette').style.display = currentMode === 'tile' ? 'block' : 'none';
+                    document.getElementById('spritePalette').style.display = currentMode === 'sprite' ? 'block' : 'none';
+                });
+            });
+
+            // Canvas interaction
+            let isDrawing = false;
+
+            canvas.addEventListener('mousedown', (e) => {
+                isDrawing = true;
+                handleCanvasClick(e);
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (isDrawing) handleCanvasClick(e);
+            });
+
+            canvas.addEventListener('mouseup', () => isDrawing = false);
+            canvas.addEventListener('mouseleave', () => isDrawing = false);
+
+            // Right-click to erase
+            canvas.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                const x = Math.floor((e.clientX - rect.left) / DISPLAY_SIZE);
+                const y = Math.floor((e.clientY - rect.top) / DISPLAY_SIZE);
+                if (x >= 0 && x < mapWidth && y >= 0 && y < mapHeight) {
+                    mapTiles[y][x] = null;
+                    render();
+                }
+            });
+        }
+
+        function handleCanvasClick(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.floor((e.clientX - rect.left) / DISPLAY_SIZE);
+            const y = Math.floor((e.clientY - rect.top) / DISPLAY_SIZE);
+
+            if (x < 0 || x >= mapWidth || y < 0 || y >= mapHeight) return;
+
+            if (currentTool === 'erase') {
+                mapTiles[y][x] = null;
+            } else {
+                // Paint mode
+                if (currentMode === 'tile') {
+                    // Determine if we're placing a floor or wall
+                    const isWall = document.querySelector('.tile-item.selected')?.dataset.type === 'wall';
+                    mapTiles[y][x] = {
+                        type: 'tile',
+                        tileType: isWall ? 'wall' : 'floor',
+                        id: selectedTile
+                    };
+                } else if (currentMode === 'sprite' && selectedSprite) {
+                    mapTiles[y][x] = {
+                        type: 'sprite',
+                        src: selectedSprite
+                    };
+                }
+            }
+
+            render();
+        }
+
+        // ============================================
+        // RENDERING
+        // ============================================
+        function resizeCanvas() {
+            canvas.width = mapWidth * DISPLAY_SIZE;
+            canvas.height = mapHeight * DISPLAY_SIZE;
+            render();
+        }
+
+        function render() {
+            // Clear
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            for (let x = 0; x <= mapWidth; x++) {
+                ctx.beginPath();
+                ctx.moveTo(x * DISPLAY_SIZE, 0);
+                ctx.lineTo(x * DISPLAY_SIZE, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= mapHeight; y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, y * DISPLAY_SIZE);
+                ctx.lineTo(canvas.width, y * DISPLAY_SIZE);
+                ctx.stroke();
+            }
+
+            // Draw tiles
+            for (let y = 0; y < mapHeight; y++) {
+                for (let x = 0; x < mapWidth; x++) {
+                    const tile = mapTiles[y][x];
+                    if (!tile) continue;
+
+                    const dx = x * DISPLAY_SIZE;
+                    const dy = y * DISPLAY_SIZE;
+
+                    if (tile.type === 'tile') {
+                        if (tile.tileType === 'floor') {
+                            const tx = tile.id % 7;
+                            const ty = Math.floor(tile.id / 7);
+                            ctx.drawImage(tilesetImg, tx * TILE_SIZE, ty * TILE_SIZE, TILE_SIZE, TILE_SIZE,
+                                dx, dy, DISPLAY_SIZE, DISPLAY_SIZE);
+                        } else {
+                            const tx = tile.id % 24;
+                            const ty = Math.floor(tile.id / 24);
+                            ctx.drawImage(wallsImg, tx * TILE_SIZE, ty * TILE_SIZE, TILE_SIZE, TILE_SIZE,
+                                dx, dy, DISPLAY_SIZE, DISPLAY_SIZE);
+                        }
+                    } else if (tile.type === 'sprite') {
+                        // Load and draw sprite
+                        if (!spriteCache[tile.src]) {
+                            spriteCache[tile.src] = new Image();
+                            spriteCache[tile.src].src = `/static/assets/tilesets/sprites/dungeon/0x72_original/${tile.src}`;
+                            spriteCache[tile.src].onload = render;
+                        }
+                        if (spriteCache[tile.src].complete) {
+                            ctx.drawImage(spriteCache[tile.src], dx, dy, DISPLAY_SIZE, DISPLAY_SIZE);
+                        }
+                    }
+                }
+            }
+        }
+
+        // ============================================
+        // MAP OPERATIONS
+        // ============================================
+        function resizeMap(w, h) {
+            mapWidth = w;
+            mapHeight = h;
+
+            // Preserve existing tiles
+            const newTiles = [];
+            for (let y = 0; y < h; y++) {
+                newTiles[y] = [];
+                for (let x = 0; x < w; x++) {
+                    newTiles[y][x] = (y < mapTiles.length && x < mapTiles[0].length) ? mapTiles[y][x] : null;
+                }
+            }
+            mapTiles = newTiles;
+
+            resizeCanvas();
+            document.getElementById('status').textContent = `Map resized to ${w}x${h}`;
+        }
+
+        function clearMap() {
+            if (confirm('Clear entire map?')) {
+                initMap();
+                render();
+                document.getElementById('status').textContent = 'Map cleared';
+            }
+        }
+
+        function exportMap() {
+            const data = {
+                width: mapWidth,
+                height: mapHeight,
+                tileSize: TILE_SIZE,
+                tiles: mapTiles
+            };
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dungeon_map.json';
+            a.click();
+
+            URL.revokeObjectURL(url);
+            document.getElementById('status').textContent = 'Map exported!';
+        }
+
+        function importMap(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    mapWidth = data.width;
+                    mapHeight = data.height;
+                    mapTiles = data.tiles;
+                    resizeCanvas();
+                    document.getElementById('status').textContent = 'Map imported!';
+                } catch (err) {
+                    alert('Invalid map file');
+                }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        // ============================================
+        // START
+        // ============================================
+        // Wait for tileset images to load
+        let imagesLoaded = 0;
+        function checkLoaded() {
+            imagesLoaded++;
+            if (imagesLoaded >= 2) {
+                init();
+            }
+        }
+        tilesetImg.onload = checkLoaded;
+        wallsImg.onload = checkLoaded;
+
+        // Fallback in case images are cached
+        if (tilesetImg.complete) checkLoaded();
+        if (wallsImg.complete) checkLoaded();
+    </script>
+</body>
+</html>

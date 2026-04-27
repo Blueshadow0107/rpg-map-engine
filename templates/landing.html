@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG Map Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #888;
+            margin-bottom: 3rem;
+            font-size: 1.2rem;
+        }
+        
+        .launch-options {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .launch-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 300px;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        
+        .launch-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .launch-card .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .launch-card h2 {
+            margin-bottom: 0.5rem;
+            color: #e94560;
+        }
+        
+        .launch-card p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .features {
+            margin-top: 4rem;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .feature {
+            padding: 1rem;
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        footer {
+            margin-top: 4rem;
+            color: #555;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 RPG Map Engine</h1>
+        <p class="subtitle">Pokemon Emerald-style tabletop RPG tool with tile-based maps</p>
+        
+        <div class="launch-options">
+            <a href="/dm" class="launch-card">
+                <div class="icon">🎮</div>
+                <h2>DM Panel</h2>
+                <p>Control the scene, manage tokens, roll dice, and manage your game session.</p>
+                <p><strong>Open this on your laptop</strong></p>
+            </a>
+            
+            <a href="/scene" class="launch-card">
+                <div class="icon">📺</div>
+                <h2>Scene View</h2>
+                <p>The player-facing display. Cast this to a TV or projector for everyone to see.</p>
+                <p><strong>Open this on the big screen</strong></p>
+            </a>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🎮</div>
+                <div>Pokemon Emerald Style</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <div>Real-time Sync</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎲</div>
+                <div>Dice Roller</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🌫️</div>
+                <div>Fog of War</div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>RPG Map Engine - Built with Flask & SocketIO</p>
+        </footer>
+    </div>
+</body>
+</html>

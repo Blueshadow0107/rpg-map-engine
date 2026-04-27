@@ -1,0 +1,138 @@
+╔══════════════════════════════════════════════════════════════╗
+║       RPG MAP ENGINE - QUICK START (Tile Engine)             ║
+╚══════════════════════════════════════════════════════════════╝
+
+WHAT THIS IS:
+A dual-screen tabletop RPG engine with Pokemon Emerald-style
+tile-based maps and sprites.
+
+DIRECTORY: /home/cyanidepopcorn/Projects/rpg-map-engine
+
+────────────────────────────────────────────────────────────────
+
+START THE SERVER:
+
+    cd /home/cyanidepopcorn/Projects/rpg-map-engine
+    ./start.sh
+
+Or manually:
+    python3 server.py
+
+────────────────────────────────────────────────────────────────
+
+OPEN IN BROWSER:
+
+    DM Panel:   http://localhost:5000/dm
+    Scene View: http://localhost:5000/scene
+
+────────────────────────────────────────────────────────────────
+
+GAME SETUP:
+
+1. Laptop → Open /dm (you control everything)
+2. TV/Projector → Open /scene (players see this)
+3. Cast Scene View tab to your display
+
+────────────────────────────────────────────────────────────────
+
+CONTROLS:
+
+Scene View:
+  Arrow Keys / WASD  - Pan camera
+  + / -              - Zoom in/out
+  F                  - Toggle fullscreen
+
+DM Panel:
+  Click + Drag       - Pan camera or move token
+  Scroll Wheel       - Zoom in/out
+  Right-click        - Context menu
+
+────────────────────────────────────────────────────────────────
+
+ASSETS INCLUDED (from Pokemon Emerald):
+
+Sprites:      static/assets/sprites/
+├─ people/         (161+ character sprites)
+│  ├─ brendan.png
+│  ├─ may.png
+│  ├─ red.png
+│  ├─ blue.png
+│  └─ team_aqua/   (Villains!)
+└─ pokemon_old/    (Pokemon follower sprites)
+
+Tilesets:     static/assets/tilesets/
+├─ primary/
+│  └─ general/     (Grass, paths, trees)
+└─ secondary/
+   ├─ petalburg/   (Town tiles)
+   └─ rustboro/    (City tiles)
+
+UI:           static/assets/ui/
+├─ text_window/    (Pokemon dialog boxes)
+├─ interface/      (Menu frames)
+└─ battle_interface/ (HP bars, status)
+
+────────────────────────────────────────────────────────────────
+
+CURRENT STATE:
+
+✅ DONE:
+   - Tile-based map engine (16x16 tiles, scaled 3x)
+   - Canvas rendering for maps and tokens
+   - Pokemon-style sprite tokens
+   - Real-time WebSocket sync
+   - DM Panel with 5 tabs
+   - Scene View for players
+   - Camera pan/zoom controls
+   - Dice roller with animations
+   - Random tables
+   - Fog of war, lighting modes
+
+⚠️  NEEDS WORK:
+   - Sprite animations (walking, 4-directional)
+   - Pokemon UI styling
+   - Tiled map editor import (.tmj/.json)
+   - More secondary tilesets
+   - Audio ambiance
+
+────────────────────────────────────────────────────────────────
+
+KEY FILES:
+
+server.py                 Main Python server
+templates/dm.html         DM control panel
+templates/scene.html      Player display
+static/js/tile-engine.js  Core tile rendering engine
+static/js/dm.js           DM panel logic
+static/js/scene.js        Scene view logic
+static/assets/            Pokemon sprites & tilesets
+
+────────────────────────────────────────────────────────────────
+
+TILE ENGINE USAGE:
+
+The tile engine is in static/js/tile-engine.js
+
+Create a map:
+    const engine = new TileEngine('canvas-id', {
+        tileSize: 16,
+        scale: 3,
+        mapWidth: 40,
+        mapHeight: 30
+    });
+
+Load a tileset:
+    engine.loadTileset('/static/assets/tilesets/primary/general/tiles.png');
+
+Add a token with sprite:
+    engine.addToken({
+        id: 'hero',
+        x: 10,
+        y: 15,
+        name: 'Brendan',
+        spriteUrl: '/static/assets/sprites/people/brendan.png'
+    });
+
+See AGENTS.md for full documentation.
+
+────────────────────────────────────────────────────────────────

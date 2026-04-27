@@ -1,0 +1,319 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.scene-body {
+    background: #000;
+    overflow: hidden;
+}
+
+.scene-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* Map Layer */
+/* Tile Engine Canvas */
+#scene-canvas,
+.scene-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    cursor: grab;
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+}
+
+#scene-canvas:active {
+    cursor: grabbing;
+}
+
+/* Legacy - keep for compatibility */
+#scene-map {
+    display: none;
+}
+
+/* Canvas Overlay for tokens and drawings */
+#scene-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Effects Layer */
+#effects-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.lighting-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition: background 0.5s ease;
+}
+
+.lighting-overlay.day {
+    background: rgba(0, 0, 0, 0);
+}
+
+.lighting-overlay.dusk {
+    background: rgba(60, 30, 80, 0.3);
+}
+
+.lighting-overlay.night {
+    background: rgba(10, 15, 40, 0.7);
+}
+
+.lighting-overlay.dungeon {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+/* Roll Display */
+.roll-display {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    text-align: center;
+    pointer-events: none;
+}
+
+.roll-display.active {
+    animation: rollPop 3s ease-out forwards;
+}
+
+@keyframes rollPop {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+    }
+    15% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+    20% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.roll-display .roll-value {
+    font-size: 8rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 
+        0 0 20px rgba(233, 69, 96, 0.8),
+        0 0 40px rgba(233, 69, 96, 0.5),
+        4px 4px 8px rgba(0,0,0,0.8);
+}
+
+.roll-display .roll-type {
+    font-size: 2rem;
+    color: #e94560;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+.roll-display .roll-desc {
+    font-size: 1.5rem;
+    color: #fff;
+    margin-top: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+/* Notification Area */
+.notification-area {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+}
+
+.notification {
+    background: rgba(22, 33, 62, 0.95);
+    border-left: 4px solid #e94560;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    color: #fff;
+    animation: slideIn 0.3s ease-out;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.notification.fade-out {
+    animation: fadeOut 0.5s ease-out forwards;
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+}
+
+/* Scene Info Corner */
+.scene-info-corner {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 5;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.85rem;
+}
+
+/* Token Styles (rendered on canvas, but these are for reference) */
+.token {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    box-shadow: 
+        0 0 0 2px #fff,
+        0 0 0 4px #000,
+        0 5px 15px rgba(0,0,0,0.5);
+    transition: all 0.3s ease;
+}
+
+.token.player {
+    background: #4CAF50;
+    color: white;
+}
+
+.token.enemy {
+    background: #f44336;
+    color: white;
+}
+
+.token.npc {
+    background: #2196F3;
+    color: white;
+}
+
+.token.selected {
+    box-shadow: 
+        0 0 0 3px #e94560,
+        0 0 0 5px #fff,
+        0 0 20px rgba(233, 69, 96, 0.8);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+}
+
+/* Fog of War */
+.fog-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+}
+
+.fog-hole {
+    position: absolute;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.9);
+}
+
+/* Ping Animation */
+.ping-marker {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e94560;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: pingExpand 1s ease-out forwards;
+    z-index: 5;
+}
+
+@keyframes pingExpand {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(3);
+        opacity: 0;
+    }
+}
+
+/* Drawing Lines */
+.drawing-path {
+    stroke: #e94560;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+
+/* Controls Hint */
+.controls-hint {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 5;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.75rem;
+    font-family: monospace;
+}

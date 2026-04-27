@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Map Builder</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background: #16213e;
+            border-right: 1px solid #0f3460;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .sidebar h2 {
+            padding: 12px;
+            font-size: 13px;
+            background: #0f3460;
+            border-bottom: 1px solid #e94560;
+        }
+        
+        .tileset-select {
+            margin: 8px;
+            padding: 6px;
+            background: #1a1a2e;
+            color: #eee;
+            border: 1px solid #0f3460;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .palette-section {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        
+        .palette {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+        
+        .palette-tile {
+            aspect-ratio: 1;
+            background: #1a1a2e;
+            border: 2px solid #0f3460;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            image-rendering: pixelated;
+            position: relative;
+        }
+        
+        .palette-tile:hover {
+            border-color: #e94560;
+        }
+        
+        .palette-tile.selected {
+            border-color: #e94560;
+            box-shadow: 0 0 8px #e94560;
+        }
+        
+        .palette-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+        
+        .sprite-label {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            font-size: 8px;
+            background: rgba(0,0,0,0.7);
+            padding: 1px 3px;
+            border-radius: 2px;
+        }
+        
+        /* Main Area */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        
+        /* Toolbar */
+        .toolbar {
+            height: 45px;
+            background: #16213e;
+            border-bottom: 1px solid #0f3460;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .toolbar button {
+            padding: 6px 12px;
+            background: #0f3460;
+            color: #eee;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .toolbar button:hover {
+            background: #e94560;
+        }
+        
+        .toolbar .mode-btn {
+            background: #1a1a2e;
+            border: 1px solid #0f3460;
+        }
+        
+        .toolbar .mode-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+        }
+        
+        .toolbar .info {
+            margin-left: auto;
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        /* Canvas Area */
+        .canvas-wrapper {
+            flex: 1;
+            overflow: auto;
+            background: #0f0f23;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        
+        #map-canvas {
+            background: #1a1a2e;
+            border: 2px solid #0f3460;
+            cursor: crosshair;
+            image-rendering: pixelated;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        
+        /* Status Bar */
+        .status {
+            height: 28px;
+            background: #16213e;
+            border-top: 1px solid #0f3460;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 11px;
+            color: #aaa;
+            flex-shrink: 0;
+        }
+        
+        .status span {
+            margin-right: 15px;
+        }
+        
+        .status .mode {
+            color: #e94560;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>🎨 Floor Tiles</h2>
+            <select class="tileset-select" id="tileset-select" onchange="changeTileset()">
+                <option value="dungeon">🏰 Dungeon</option>
+                <option value="forest">🌲 Forest</option>
+                <option value="city" disabled>🏙️ City (add tiles)</option>
+                <option value="cave" disabled>⛰️ Cave (add tiles)</option>
+            </select>
+            <div class="palette-section">
+                <div class="palette" id="palette">
+                    <!-- Tiles loaded here -->
+                </div>
+            </div>
+            
+            <h2>👾 Sprites</h2>
+            <div class="palette-section">
+                <div class="palette" id="sprite-palette">
+                    <!-- Sprites loaded here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Area -->
+        <div class="main">
+            <div class="toolbar">
+                <button class="mode-btn active" id="mode-tile" onclick="setMode('tile')">🧱 Tiles</button>
+                <button class="mode-btn" id="mode-sprite" onclick="setMode('sprite')">👾 Sprites</button>
+                <button onclick="clearMap()">🗑️ Clear</button>
+                <button onclick="fillMap(0)">🌱 Fill</button>
+                <button onclick="resizeMap()">📐 Size</button>
+                <button onclick="exportMap()">💾 Save</button>
+                <button onclick="importMap()">📂 Load</button>
+                <span class="info">Mode: <span id="current-mode" class="mode">Tile</span></span>
+            </div>
+            
+            <div class="canvas-wrapper">
+                <canvas id="map-canvas"></canvas>
+            </div>
+            
+            <div class="status">
+                <span id="tile-info">Select a tile</span>
+                <span id="map-info">Map: 16x12</span>
+                <span id="coords">Pos: -, -</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        const canvas = document.getElementById('map-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let tilesetImage = null;
+        let tilesPerRow = 8;
+        let selectedTileId = 0;
+        let selectedSprite = null;
+        let mode = 'tile'; // 'tile' or 'sprite'
+        
+        let mapWidth = 16;
+        let mapHeight = 12;
+        let tileSize = 32;
+        let mapData = []; // 2D array: each cell is {tile: id, sprite: null}
+        
+        let sprites = {}; // Loaded sprite sheets
+        
+        // Initialize
+        function init() {
+            loadTileset('dungeon');
+            loadSprites();
+            initMap();
+            setupEvents();
+            render();
+        }
+        
+        // Load floor tileset
+        function loadTileset(name) {
+            tilesetImage = new Image();
+            tilesetImage.onload = () => {
+                tilesPerRow = Math.floor(tilesetImage.width / 16);
+                renderPalette();
+            };
+            tilesetImage.src = `/static/assets/tilesets/primary/${name}/tiles.png`;
+        }
+        
+        // Load animated sprites
+        function loadSprites() {
+            const spriteFiles = ['slime', 'hero', 'chest'];
+            let loaded = 0;
+            
+            spriteFiles.forEach(name => {
+                const img = new Image();
+                img.onload = () => {
+                    sprites[name] = {
+                        img: img,
+                        frames: Math.floor(img.width / 16),
+                        currentFrame: 0
+                    };
+                    loaded++;
+                    if (loaded === spriteFiles.length) {
+                        renderSpritePalette();
+                        startAnimation();
+                    }
+                };
+                img.src = `/static/assets/tilesets/sprites/dungeon/${name}.png`;
+            });
+        }
+        
+        // Animation loop
+        function startAnimation() {
+            setInterval(() => {
+                Object.keys(sprites).forEach(key => {
+                    const s = sprites[key];
+                    s.currentFrame = (s.currentFrame + 1) % s.frames;
+                });
+                if (mode === 'sprite') {
+                    renderSpritePalette();
+                }
+                render();
+            }, 250); // 4 fps animation
+        }
+        
+        // Initialize empty map
+        function initMap() {
+            mapData = [];
+            for (let y = 0; y < mapHeight; y++) {
+                const row = [];
+                for (let x = 0; x < mapWidth; x++) {
+                    row.push({ tile: 0, sprite: null });
+                }
+                mapData.push(row);
+            }
+            resizeCanvas();
+        }
+        
+        // Resize canvas to fit map
+        function resizeCanvas() {
+            canvas.width = mapWidth * tileSize;
+            canvas.height = mapHeight * tileSize;
+        }
+        
+        // Render floor tile palette
+        function renderPalette() {
+            const palette = document.getElementById('palette');
+            palette.innerHTML = '';
+            
+            if (!tilesetImage) return;
+            
+            const totalTiles = Math.floor((tilesetImage.width * tilesetImage.height) / (16 * 16));
+            
+            for (let i = 0; i < totalTiles && i < 64; i++) {
+                const div = document.createElement('div');
+                div.className = 'palette-tile' + (mode === 'tile' && i === selectedTileId ? ' selected' : '');
+                div.onclick = () => selectTile(i);
+                
+                const img = extractTile(tilesetImage, i, 16, 16);
+                const imgEl = document.createElement('img');
+                imgEl.src = img;
+                div.appendChild(imgEl);
+                palette.appendChild(div);
+            }
+        }
+        
+        // Render sprite palette
+        function renderSpritePalette() {
+            const palette = document.getElementById('sprite-palette');
+            palette.innerHTML = '';
+            
+            Object.keys(sprites).forEach(name => {
+                const s = sprites[name];
+                const div = document.createElement('div');
+                div.className = 'palette-tile' + (mode === 'sprite' && selectedSprite === name ? ' selected' : '');
+                div.onclick = () => selectSprite(name);
+                
+                // Show current animation frame
+                const frameImg = extractFrame(s.img, s.currentFrame, 16, 16);
+                const imgEl = document.createElement('img');
+                imgEl.src = frameImg;
+                div.appendChild(imgEl);
+                
+                const label = document.createElement('span');
+                label.className = 'sprite-label';
+                label.textContent = name;
+                div.appendChild(label);
+                
+                palette.appendChild(div);
+            });
+        }
+        
+        // Extract tile from tileset
+        function extractTile(img, id, tw, th) {
+            const canvas = document.createElement('canvas');
+            canvas.width = tw;
+            canvas.height = th;
+            const ctx = canvas.getContext('2d');
+            const tx = (id % tilesPerRow) * tw;
+            const ty = Math.floor(id / tilesPerRow) * th;
+            ctx.drawImage(img, tx, ty, tw, th, 0, 0, tw, th);
+            return canvas.toDataURL();
+        }
+        
+        // Extract frame from sprite sheet
+        function extractFrame(img, frame, fw, fh) {
+            const canvas = document.createElement('canvas');
+            canvas.width = fw;
+            canvas.height = fh;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, frame * fw, 0, fw, fh, 0, 0, fw, fh);
+            return canvas.toDataURL();
+        }
+        
+        // Select tile
+        function selectTile(id) {
+            selectedTileId = id;
+            selectedSprite = null;
+            mode = 'tile';
+            updateUI();
+        }
+        
+        // Select sprite
+        function selectSprite(name) {
+            selectedSprite = name;
+            selectedTileId = null;
+            mode = 'sprite';
+            updateUI();
+        }
+        
+        // Set mode
+        function setMode(newMode) {
+            mode = newMode;
+            if (mode === 'tile' && selectedTileId === null) {
+                selectedTileId = 0;
+                selectedSprite = null;
+            } else if (mode === 'sprite' && selectedSprite === null) {
+                selectedSprite = Object.keys(sprites)[0] || null;
+                selectedTileId = null;
+            }
+            updateUI();
+        }
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('mode-tile').classList.toggle('active', mode === 'tile');
+            document.getElementById('mode-sprite').classList.toggle('active', mode === 'sprite');
+            document.getElementById('current-mode').textContent = mode === 'tile' ? 'Tile' : 'Sprite';
+            document.getElementById('tile-info').textContent = mode === 'tile' 
+                ? `Tile: ${selectedTileId}` 
+                : `Sprite: ${selectedSprite || 'None'}`;
+            renderPalette();
+            renderSpritePalette();
+        }
+        
+        // Render map
+        function render() {
+            if (!tilesetImage) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw floor tiles
+            for (let y = 0; y < mapHeight; y++) {
+                for (let x = 0; x < mapWidth; x++) {
+                    const cell = mapData[y][x];
+                    const tileId = cell.tile;
+                    const tx = (tileId % tilesPerRow) * 16;
+                    const ty = Math.floor(tileId / tilesPerRow) * 16;
+                    
+                    ctx.drawImage(
+                        tilesetImage,
+                        tx, ty, 16, 16,
+                        x * tileSize, y * tileSize, tileSize, tileSize
+                    );
+                    
+                    // Draw sprite if present
+                    if (cell.sprite && sprites[cell.sprite]) {
+                        const s = sprites[cell.sprite];
+                        const frame = s.currentFrame;
+                        ctx.drawImage(
+                            s.img,
+                            frame * 16, 0, 16, 16,
+                            x * tileSize, y * tileSize, tileSize, tileSize
+                        );
+                    }
+                }
+            }
+            
+            // Draw grid
+            ctx.strokeStyle = 'rgba(233, 69, 96, 0.15)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x <= mapWidth; x++) {
+                ctx.beginPath();
+                ctx.moveTo(x * tileSize, 0);
+                ctx.lineTo(x * tileSize, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= mapHeight; y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, y * tileSize);
+                ctx.lineTo(canvas.width, y * tileSize);
+                ctx.stroke();
+            }
+        }
+        
+        // Setup events
+        function setupEvents() {
+            // Click to place
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = Math.floor((e.clientX - rect.left) / tileSize);
+                const y = Math.floor((e.clientY - rect.top) / tileSize);
+                
+                if (x >= 0 && x < mapWidth && y >= 0 && y < mapHeight) {
+                    if (mode === 'tile') {
+                        mapData[y][x].tile = selectedTileId;
+                    } else if (mode === 'sprite' && selectedSprite) {
+                        // Toggle sprite - place or remove
+                        if (mapData[y][x].sprite === selectedSprite) {
+                            mapData[y][x].sprite = null;
+                        } else {
+                            mapData[y][x].sprite = selectedSprite;
+                        }
+                    }
+                    render();
+                }
+            });
+            
+            // Right-click to erase
+            canvas.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                const x = Math.floor((e.clientX - rect.left) / tileSize);
+                const y = Math.floor((e.clientY - rect.top) / tileSize);
+                
+                if (x >= 0 && x < mapWidth && y >= 0 && y < mapHeight) {
+                    if (mode === 'tile') {
+                        mapData[y][x].tile = 0;
+                    } else {
+                        mapData[y][x].sprite = null;
+                    }
+                    render();
+                }
+            });
+            
+            // Mouse move for coordinates
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = Math.floor((e.clientX - rect.left) / tileSize);
+                const y = Math.floor((e.clientY - rect.top) / tileSize);
+                
+                if (x >= 0 && x < mapWidth && y >= 0 && y < mapHeight) {
+                    document.getElementById('coords').textContent = `Pos: ${x}, ${y}`;
+                }
+            });
+        }
+        
+        // Toolbar functions
+        function clearMap() {
+            if (confirm('Clear everything?')) {
+                initMap();
+                render();
+            }
+        }
+        
+        function fillMap(tileId) {
+            for (let y = 0; y < mapHeight; y++) {
+                for (let x = 0; x < mapWidth; x++) {
+                    mapData[y][x].tile = tileId;
+                }
+            }
+            render();
+        }
+        
+        function resizeMap() {
+            const newW = parseInt(prompt('Width:', mapWidth));
+            const newH = parseInt(prompt('Height:', mapHeight));
+            
+            if (newW && newH && newW > 0 && newH > 0) {
+                const newMap = [];
+                for (let y = 0; y < newH; y++) {
+                    const row = [];
+                    for (let x = 0; x < newW; x++) {
+                        if (y < mapHeight && x < mapWidth) {
+                            row.push(mapData[y][x]);
+                        } else {
+                            row.push({ tile: 0, sprite: null });
+                        }
+                    }
+                    newMap.push(row);
+                }
+                
+                mapWidth = newW;
+                mapHeight = newH;
+                mapData = newMap;
+                
+                resizeCanvas();
+                render();
+                document.getElementById('map-info').textContent = `Map: ${mapWidth}x${mapHeight}`;
+            }
+        }
+        
+        function changeTileset() {
+            const select = document.getElementById('tileset-select');
+            loadTileset(select.value);
+        }
+        
+        function exportMap() {
+            const data = {
+                width: mapWidth,
+                height: mapHeight,
+                tiles: mapData.map(row => row.map(c => c.tile)),
+                sprites: mapData.map(row => row.map(c => c.sprite))
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'map.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function importMap() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const data = JSON.parse(event.target.result);
+                    mapWidth = data.width;
+                    mapHeight = data.height;
+                    mapData = [];
+                    for (let y = 0; y < mapHeight; y++) {
+                        const row = [];
+                        for (let x = 0; x < mapWidth; x++) {
+                            row.push({
+                                tile: data.tiles[y][x],
+                                sprite: data.sprites[y][x]
+                            });
+                        }
+                        mapData.push(row);
+                    }
+                    resizeCanvas();
+                    render();
+                    document.getElementById('map-info').textContent = `Map: ${mapWidth}x${mapHeight}`;
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+        
+        // Start
+        init();
+    </script>
+</body>
+</html>

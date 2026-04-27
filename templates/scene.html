@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scene View - RPG Map Engine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/scene.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/tile-engine.js') }}"></script>
+</head>
+<body class="scene-body">
+    <div class="scene-container">
+        <!-- Tile Engine Canvas -->
+        <canvas id="scene-canvas" class="scene-canvas"></canvas>
+        
+        <!-- Effects Layer -->
+        <div id="effects-layer">
+            <div class="lighting-overlay" id="lighting-overlay"></div>
+        </div>
+        
+        <!-- Dice Roll Display (fades out) -->
+        <div id="roll-display" class="roll-display"></div>
+        
+        <!-- Notification Area -->
+        <div id="notification-area" class="notification-area"></div>
+        
+        <!-- Scene Info (subtle, bottom corner) -->
+        <div class="scene-info-corner">
+            <span id="scene-name-display"></span>
+        </div>
+        
+        <!-- Controls hint -->
+        <div class="controls-hint">
+            Arrow keys: Move Camera | +/- : Zoom | F: Fullscreen
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/scene.js') }}"></script>
+</body>
+</html>

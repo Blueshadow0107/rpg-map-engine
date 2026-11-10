@@ -6,6 +6,10 @@ A **tile-based tabletop RPG map builder** with Pokémon Emerald-style assets (16
 
 > **⚠ What exists today (re-verified 2026-10-09):** the backend is a **22-line Flask dev server** (`server.py`). There is no SocketIO server, no REST API and no `/scene` route. Treat `README.md`, `PROJECT_SUMMARY.md`, `BUILDER_README.md` and the `GAME_CONCEPT*.md` files as *aspirational design*, not as a description of the code.
 
+> **ℹ Relationship to `rpg-engine-v2/` (added 2026-10-25):** v1 (this dir) doubled as the local-agent benchmark task — the rapid-fire `eval: …` personal-db logs tagged `rpg map engine` are that eval history (see ~/AGENTS.md Agent Note 7). v2 was the rewrite attempt; it is archived on the HDD (`Backup Plus1/Projects-Archive/rpg-engine-v2-2026-10-25.tar.gz`). v1 (this dir) is what remains locally: dormant, kept as eval-harness history.
+
+> **⚠ venv path (noted 2026-10-23):** `venv/` is built on linuxbrew `python@3.14` (`/home/linuxbrew/.linuxbrew/opt/python@3.14/bin`, created with 3.14.2). If brew's python@3.14 has been upgraded or removed since, the venv can break — rebuild with `python3 -m venv --upgrade venv` (or recreate it and `pip install -r requirements.txt`) before running. Brew's python@3.14 was deliberately held back on 2026-10-23 during a security-update pass, so patch it first if you want the fixed interpreter.
+
 ## Running
 
 ```bash
